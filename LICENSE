@@ -1,20 +1,22 @@
-The MIT License (MIT)
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public class Mouse {
+    [DllImport("user32.dll")]
+    public static extern bool SetCursorPos(int X, int Y);
+    [DllImport("user32.dll")]
+    public static extern bool GetCursorPos(out POINT lpPoint);
+    public struct POINT { public int X; public int Y; }
+}
+"@
 
-Copyright (c) 2013 Daniel Killyevo
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files (the "Software"), to deal in
-the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so,
-subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
-FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
-IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
-CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+$interval = 300
+while ($true) {
+    Start-Sleep -Seconds $interval
+    $p = New-Object Mouse+POINT
+    [Mouse]::GetCursorPos([ref]$p) | Out-Null
+    [Mouse]::SetCursorPos($p.X + 2, $p.Y) | Out-Null
+    Start-Sleep -Milliseconds 150
+    [Mouse]::SetCursorPos($p.X, $p.Y) | Out-Null
+    Write-Host (Get-Date -Format "HH:mm:ss") "jiggle"
+}
